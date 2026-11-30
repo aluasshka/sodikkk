@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сөздік жаттау</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--mute:#5b6b85;--line:#d3dbe8;--acc:#1f4fd8;--acc-ink:#fff;--hi:#ffe066;--ok:#157f4b;--bad:#c2303a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#18233a;--ink:#e8eefc;--mute:#9db0d3;--line:#2b3b5c;--acc:#6f95ff;--acc-ink:#0e1626;--hi:#5c4b00;--ok:#4cc38a;--bad:#ff7b84}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#18233a;--ink:#e8eefc;--mute:#9db0d3;--line:#2b3b5c;--acc:#6f95ff;--acc-ink:#0e1626;--hi:#5c4b00;--ok:#4cc38a;--bad:#ff7b84}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 28px/1.2 Georgia,Cambria,serif;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button,.chip{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed="true"],button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.chips button{padding:4px 10px;font-size:14px;border-radius:8px}
+.tabs{display:flex;gap:0;margin:0 0 16px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{background:none;color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:0 0 8px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 14px}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.card{width:100%;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;font:600 28px/1.3 Georgia,Cambria,serif;cursor:pointer}
+.card small{font:14px system-ui,sans-serif;color:var(--mute)}
+.card.back{background:var(--hi)}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1;padding:12px}
+.ok{border-color:var(--ok)!important;color:var(--ok)}.no{border-color:var(--bad)!important;color:var(--bad)}
+.opts{display:grid;gap:10px;margin-top:12px}.opts button{text-align:left;padding:14px}
+.opts button.right{background:var(--ok);color:var(--bg);border-color:var(--ok)}.opts button.wrong{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+input[type=search]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:12px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:14px}td:first-child{font-weight:600}
+.end{text-align:center;padding:40px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px}.end b{font:700 32px Georgia,serif;display:block;margin-bottom:8px}
+</style></head><body><main>
+<h1>Сөздікті тез жаттау</h1>
+<p class="sub" id="count"></p>
+<div class="tabs" role="tablist"><button class="on" data-m="cards">Карточкалар</button><button data-m="quiz">Тест</button><button data-m="list">Тізім</button></div>
+<div class="bar"><button id="dir" aria-pressed="false">English → Қазақша</button><button id="shuf" aria-pressed="false">Араластыру</button><button id="hide" aria-pressed="false">Жаттағандарды жасыру</button><button id="reset">Прогресті тазалау</button></div>
+<div class="chips" id="chips" aria-label="Сөздік таңдау"></div>
+<section id="view"></section>
+</main>
+<script>
+const D=[["VOCABULARY 1",[["ambitious","өршіл, мақсатшыл"],["appearance","сыртқы келбет"],["beautiful / pretty / good-looking / handsome // ugly","әдемі / сүйкімді / келбетті / сымбатты (ер адамға) // ұсқынсыз"],["bossy","әмірқой"],["calm // irritable / nervous","сабырлы // ашушаң / мазасыз"],["cheerful // miserable","көңілді // бақытсыз, көңілсіз"],["classmate","сыныптас"],["cool","керемет, тамаша"],["to describe","сипаттау"],["different // similar / identical","әртүрлі // ұқсас / бірдей"],["friendly / outgoing / sociable","ашық-жарқын / өзгемен тез тіл табысатын / көпшіл"],["funny","күлкілі, қызық"],["generous // mean","жомарт // сараң"],["hard-working // lazy","еңбекқор // жалқау"],["happy // unhappy","бақытты // бақытсыз"],["honest // dishonest","адал // арамза, адал емес"],["intelligent / smart","ақылды / зерек"],["kind // unkind","мейірімді // қатал, қатігез"],["member","мүше"],["moody","көңіл-күйі құбылмалы"],["nice / pleasant // nasty","жағымды / көңілді // жағымсыз, жексұрын"],["personality","тұлға, мінез"],["popular","танымал"],["relaxed","еркін, босаңсыған"],["reliable // unreliable","сенімді // сенімсіз"],["shy","ұялшақ"],["to succeed","жетістікке жету, табысқа жету"],["twins","егіздер"]]],["VOCABULARY 2",[["to be afraid of smth. / to be scared of smth.","бір нәрседен қорқу"],["to agree with smb. / smth. / to agree on smth.","біреумен / бір нәрсемен келісу / бір нәрсеге келісу"],["artist","суретші, суреткер"],["to be into smth. / to be interested in smth.","бір нәрсеге әуес болу / қызығу"],["bored / boring","жалыққан / жалықтыратын"],["both","екеуі де"],["to be connected with smb., smth.","біреумен, бір нәрсемен байланысты болу"],["each other / one another","бір-бірі"],["to hang out","уақыт өткізу, достарымен араласу"],["ill","ауру"],["important","маңызды"],["to be mad about smth.","бір нәрсеге құмар болу, жанын беру"],["permanent","тұрақты"],["science","ғылым"],["to stay","қалу, аялдау"],["streaming service","стриминг қызметі (онлайн көру/тыңдау платформасы)"],["team","команда, жасақ"],["together // separately","бірге // бөлек"]]],["VOCABULARY 3",[["band","музыкалық топ"],["to choose smb., smth.","таңдау"],["to create smth.","жасау, құру"],["to enjoy V-ing","бір нәрсені істеуден ләззат алу"],["in front of","алдында"],["to join smb.","біреуге қосылу"],["joke","әзіл"],["keyboard","пернетақта, клавиатура"],["to be late for smth.","бір нәрсеге кешігу"],["to laugh at smb.","біреуге күлу"],["to mind V-ing / don’t mind V-ing","қарсы болу / қарсы болмау"],["to play a musical instrument","музыкалық аспапта ойнау"],["to practise","жаттығу, жаттығып үйрену"],["to smile at smb.","біреуге жымию"],["to welcome smb.","біреуді қарсы алу"]]],["VOCABULARY 4",[["to become / to get","болу, айналу"],["to feel","сезіну"],["to look","көріну, кейіп таныту"],["to predict / prediction","болжау / болжам"],["to seem","көрінетін болу, секілді болу"],["to sound","естілу, дыбысталу"],["a bit / a little","сәл, аздап"],["afraid / frightened / scared of smb., smth.","біреуден, бір нәрседен қорыққан"],["angry with smb., smth.","біреуге, бір нәрсеге ашулы"],["bored","жалыққан"],["excited","толқыған, қуанышты"],["happy","бақытты"],["sad","мұңды, қайғылы"],["upset","көңілі қалған, ренжіген"],["worried","алаңдаулы, уайымдаған"]]],["VOCABULARY 5",[["home / house","үй (шаңырақ) / үй (ғимарат)"],["flat / apartment","пәтер"],["to build / building","салу, тұрғызу / ғимарат"],["furniture","жиһаз"],["opinion","пікір"],["space / area","кеңістік / аумақ"],["modern // old-fashioned / traditional // historic / ancient","заманауи // ескірген / дәстүрлі // тарихи / көне"],["rural // urban // suburban","ауылдық // қалалық // қала маңындағы"],["city / town // village","үлкен қала / шағын қала // ауыл"],["district","аудан"],["entertainment / amusement","ойын-сауық / көңіл көтеру"],["residential","тұрғын, тұрғылықты"],["walkable","жаяу жүруге қолайлы"],["to include","қамту, қосу"],["lifestyle","өмір салты"],["common","жалпы, кең таралған"],["crowded","адамға лық толы, у-шу"],["noisy // quiet","шулы // тыныш"]]],["VOCABULARY 6",[["chair // armchair // table // sofa // wardrobe // shelf","орындық // кресло // үстел // диван // киім шкафы // сөре"],["expensive // cheap","қымбат // арзан"],["suburbs","қала маңы"],["to pay","төлеу"],["to move","көшу, қозғалу"],["to arrive","келу, жету"],["to dream of / about","армандау"],["possible","мүмкін"],["to recycle","қайта өңдеу"],["to travel","саяхаттау"],["to carry","алып жүру, тасу"],["to fly","ұшу"],["to contain // container","құрамында болу // контейнер, ыдыс"],["car // lorry // bus // plane // train // boat // ship","автокөлік // жүк көлігі // автобус // ұшақ // пойыз // қайық // кеме"]]],["VOCABULARY 7",[["to have breakfast // lunch // dinner","таңғы ас // түскі ас // кешкі ас ішу"],["to celebrate","тойлау, атап өту"],["to check","тексеру"],["early // late","ерте // кеш"],["lively","жанды, тіршілігі қызған"],["neighbour // neighbourhood","көрші // көршілес аумақ, маңай"],["research // to conduct a research","зерттеу // зерттеу жүргізу"],["to spend smth. on smth.","бір нәрсеге бір нәрсе жұмсау"],["unemployed // to become unemployed","жұмыссыз // жұмыссыз қалу"],["all over the world","бүкіл әлемде"]]],["VOCABULARY 8",[["accommodation","тұрғын жай, тұратын орын"],["competition / tournament","жарыс, сайыс / турнир"],["exhibition","көрме"],["to grow up","өсу, есею"],["inside // outside","ішінде // сыртында"],["to rent // to rent out","жалға алу // жалға беру"],["to repair","жөндеу"],["to shout at smb.","біреуге айқайлау"],["to be surprised at smth.","бір нәрсеге таңғалу"],["to upcycle","ескі затты қайта өңдеп, құнын арттыру"]]],["VOCABULARY 9",[["to associate smth. with smth. // to be associated with smth.","бір нәрсені бір нәрсемен байланыстыру // бір нәрсемен байланысты болу"],["to belong","тиесілі болу"],["to break","сындыру, бұзу"],["to keep","сақтау, ұстау"],["to lose (терять / жоғалту)","жоғалту"],["memory","жады, естелік"],["precious","қымбатты, баға жетпес"],["reason","себеп"],["to throw away","лақтыру, тастау"],["unique","бірегей"]]],["VOCABULARY 10",[["amazing / brilliant","таңғаларлық / тамаша, керемет"],["castle","қамал, құлып"],["to construct // to reconstruct","салу, тұрғызу // қайта жаңғырту"],["damage // to damage","зақым, залал // зақымдау"],["enormous","орасан зор, алып"],["garden","бақ"],["gate","қақпа"],["terrible","сұмдық, қорқынышты"]]],["VOCABULARY 11",[["ache // backache // stomachache // pain","сыздап ауыру // арқаның ауыруы // асқазанның ауыруы // ауырсыну"],["body // arm // back // chest // ear // elbow // finger // foot // hand // head // knee // leg // mouth // neck // nose // shoulder // stomach // throat // tooth","дене // қол (иықтан білекке дейін) // арқа // кеуде // құлақ // шынтақ // саусақ // табан // қол (білек, алақан) // бас // тізе // аяқ // ауыз // мойын // мұрын // иық // асқазан, іш // тамақ // тіс"],["condition","жағдай, күй"],["doctor // patient","дәрігер // науқас"],["flu","тұмау"],["glasses","көзілдірік"],["health // healthy","денсаулық // сау, денсаулығы мықты"],["hospital","аурухана"],["ill // illness // sick // sickness // seasickness","ауру // дерт, науқас // науқас, жүрегі айныған // науқастану // теңіз ауруы"],["to injure // injury","жарақаттау // жарақат"],["medicine","дәрі, медицина"],["to take care of smb., smth.","біреуге, бір нәрсеге қамқорлық жасау, күту"],["to treat // treatment","емдеу // ем"],["unwell","өзін нашар сезіну, сыр беру"]]],["VOCABULARY 12",[["check-up","медициналық тексеру"],["common","кең таралған, жиі кездесетін"],["body // mind","дене // ақыл-ой, сана"],["disease","ауру, дерт"],["height // weight","бой // салмақ"],["to have a rest // to relax","демалу // босаңсу"],["to hurt","ауыру, ауыртып алу"],["physical activity","дене белсенділігі"],["reason","себеп"],["safe","қауіпсіз"],["symptom","белгі, симптом"],["virus","вирус"]]],["VOCABULARY 13",[["case","жағдай, іс"],["to cry","жылау"],["to deal with smth.","бір нәрсемен айналысу, шешу"],["to discover smth.","бір нәрсені ашу, тауып алу"],["experience // to experience","тәжірибе // бастан кешіру"],["habit","әдет"],["to keep smb. safe","біреуді қауіпсіз ұстау, қорғау"],["to notice smth.","бір нәрсені байқау"],["sore // sore eye // sore throat","ауыратын, сыздаған // көздің ауруы // тамақтың ауруы"],["to turn smth. on // to turn smth. off","қосу // өшіру"]]],["VOCABULARY 14",[["to deal with smb., smth.","біреумен, бір нәрсемен айналысу"],["to eat out","үйден тыс тамақтану (кафеде, мейрамханада)"],["to get on (well) with smb.","біреумен (жақсы) тіл табысу"],["to give up","тастау, бас тарту"],["to grow up","өсу, есею"],["to hand in // to hand out","тапсыру // үлестіру"],["to hang out with smb.","біреумен уақыт өткізу, араласу"],["to look after smb.","біреуді қарау, күту"],["to put on // to take off","киіну // шешу"],["to turn on // to turn off // to turn up // to turn down","қосу // өшіру // дыбысын көтеру // дыбысын азайту"],["to wake up","ояну, ояту"],["to work out","жаттығу жасау; шешу (мысалы, есепті)"],["to write down","жазып алу"]]]];
+const all=D.flatMap((l,i)=>l[1].map(([en,kk],j)=>({id:i+"-"+j,li:i+1,en,kk})));
+let sel=new Set(D.map((_,i)=>i+1)),mode="cards",rev=false,shuf=false,hideKnown=false,idx=0,flip=false,known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem("kk-known")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("kk-known",JSON.stringify([...known]))}catch(e){}};
+const $=s=>document.querySelector(s),view=$("#view");
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[],qn=0,score=0,answered=false,cur=null;
+const q=e=>rev?e.kk:e.en,a=e=>rev?e.en:e.kk;
+function build(){let d=all.filter(e=>sel.has(e.li));if(hideKnown&&mode==="cards")d=d.filter(e=>!known.has(e.id));if(shuf)d=shuffle(d);deck=d;idx=0;flip=false;qn=0;score=0;answered=false;cur=null;
+ $("#count").textContent=`${all.filter(e=>sel.has(e.li)).length} сөз таңдалды · ${[...known].filter(id=>sel.has(+id.split("-")[0]+1)).length} жатталды`;render()}
+function render(){view.replaceChildren();({cards,quiz,list})[mode]()}
+function cards(){
+ if(!deck.length){const b=el("div","end");b.append(el("b",0,"Бәрі жатталды"),el("span",0,"Прогресті тазалап, қайта қайталаңыз."));view.append(b);return}
+ if(idx>=deck.length){const b=el("div","end");b.append(el("b",0,"Айналым аяқталды"),el("span",0,"Жаттамағандарын қайта қарау үшін «Жаттағандарды жасыру» батырмасын басыңыз."));const r=el("button",0,"Басынан бастау");r.onclick=()=>{idx=0;render()};b.append(el("p"),r);view.append(b);return}
+ const e=deck[idx];
+ const m=el("div","meta");m.append(el("span",0,`${idx+1} / ${deck.length}`),el("span",0,`Vocabulary ${e.li}`));
+ const p=el("div","prog");const i=el("i");i.style.width=(idx/deck.length*100)+"%";p.append(i);
+ const c=el("button","card"+(flip?" back":""));c.append(el("span",0,flip?a(e):q(e)),el("small",0,flip?"жауап":"аудармасын көру үшін басыңыз"));c.onclick=()=>{flip=!flip;render()};
+ const r=el("div","row");const n=el("button","no","Қайта қарау"),y=el("button","ok","Білемін");
+ n.onclick=()=>{known.delete(e.id);save();next()};y.onclick=()=>{known.add(e.id);save();next()};
+ r.append(n,y);view.append(m,p,c,r);
+}
+function next(){idx++;flip=false;build2()}
+function build2(){$("#count").textContent=`${all.filter(e=>sel.has(e.li)).length} сөз таңдалды · ${[...known].filter(id=>sel.has(+id.split("-")[0]+1)).length} жатталды`;render()}
+function quiz(){
+ if(deck.length<2){view.append(el("p","sub","Тест үшін кемінде 2 сөз керек."));return}
+ if(qn>=deck.length){const b=el("div","end");b.append(el("b",0,`${score} / ${deck.length}`),el("span",0,score===deck.length?"Тамаша, бәрі дұрыс!":"Қателескендерін карточкалармен қайталаңыз."));const r=el("button",0,"Қайта тапсыру");r.onclick=()=>{build()};b.append(el("p"),r);view.append(b);return}
+ const e=deck[qn];
+ const pool=shuffle(all.filter(x=>a(x)!==a(e)&&sel.has(x.li)));const extra=pool.length<3?shuffle(all.filter(x=>a(x)!==a(e))):pool;
+ const opts=shuffle([e,...extra.slice(0,3)]);answered=false;
+ const m=el("div","meta");m.append(el("span",0,`${qn+1} / ${deck.length}`),el("span",0,`Ұпай: ${score}`));
+ const p=el("div","prog");const i=el("i");i.style.width=(qn/deck.length*100)+"%";p.append(i);
+ const c=el("div","card",q(e));c.style.cursor="default";c.style.minHeight="150px";
+ const o=el("div","opts");
+ opts.forEach(x=>{const b=el("button",0,a(x));b.onclick=()=>{if(answered)return;answered=true;
+  const ok=x===e;if(ok){score++;known.add(e.id)}else known.delete(e.id);save();
+  [...o.children].forEach((bb,k)=>{if(opts[k]===e)bb.classList.add("right");else if(bb===b)bb.classList.add("wrong")});
+  const nx=el("button","on",qn+1>=deck.length?"Нәтижені көру":"Келесі");nx.onclick=()=>{qn++;render()};view.append(nx);nx.focus()};o.append(b)});
+ view.append(m,p,c,o);
+}
+function list(){
+ const s=el("input");s.type="search";s.placeholder="Іздеу: English немесе қазақша";
+ const w=el("div","tw"),t=el("table");
+ const draw=()=>{const v=s.value.trim().toLowerCase();t.replaceChildren();const h=el("tr");["English","Қазақша"].forEach(x=>h.append(el("th",0,x)));t.append(h);
+  all.filter(e=>sel.has(e.li)&&(!v||e.en.toLowerCase().includes(v)||e.kk.toLowerCase().includes(v))).forEach(e=>{const r=el("tr");r.append(el("td",0,e.en),el("td",0,e.kk));if(known.has(e.id))r.style.opacity=.55;t.append(r)})};
+ s.oninput=draw;draw();w.append(t);view.append(s,w);
+}
+const chips=$("#chips");
+const ca=el("button",0,"Бәрі");ca.onclick=()=>{sel=sel.size===D.length?new Set([1]):new Set(D.map((_,i)=>i+1));chipState();build()};chips.append(ca);
+D.forEach((_,i)=>{const b=el("button",0,String(i+1));b.dataset.n=i+1;b.title="Vocabulary "+(i+1);b.onclick=()=>{const n=i+1;if(sel.has(n)){if(sel.size>1)sel.delete(n)}else sel.add(n);chipState();build()};chips.append(b)});
+function chipState(){[...chips.children].forEach(b=>{if(b.dataset.n)b.classList.toggle("on",sel.has(+b.dataset.n))});ca.classList.toggle("on",sel.size===D.length)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.m;build()});
+$("#dir").onclick=e=>{rev=!rev;e.target.setAttribute("aria-pressed",rev);e.target.textContent=rev?"Қазақша → English":"English → Қазақша";build()};
+$("#shuf").onclick=e=>{shuf=!shuf;e.target.setAttribute("aria-pressed",shuf);build()};
+$("#hide").onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute("aria-pressed",hideKnown);build()};
+$("#reset").onclick=()=>{known.clear();save();build()};
+document.addEventListener("keydown",e=>{if(mode!=="cards"||e.target.tagName==="INPUT")return;if(e.key===" "&&deck[idx]){e.preventDefault();flip=!flip;render()}else if(e.key==="ArrowRight"&&deck[idx]){known.add(deck[idx].id);save();next()}else if(e.key==="ArrowLeft"&&deck[idx]){known.delete(deck[idx].id);save();next()}});
+chipState();build();
+</script></body></html>
